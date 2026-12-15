@@ -119,6 +119,12 @@ main{padding:24px clamp(16px,3vw,36px) 56px}
 .chip{padding:5px 11px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--mut);background:#191c23}
 .chip b{color:var(--ink);margin-left:7px;font-weight:600}
 .warn{color:#ffb3c2!important}
+.howto{margin-top:16px;padding:14px 16px;background:#1b1e25;border:1px solid var(--line);border-radius:12px;max-width:72ch;font-size:15px;color:#c9cfda}
+.howto b{color:var(--ink);font-weight:600}
+.howto ol{margin:8px 0 0;padding-left:22px;display:grid;gap:7px}
+.howto em{font-style:normal;color:var(--ink);font-weight:500}
+.howto .lk{background:none;border:0;padding:0;color:var(--sel);font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:2px;font-size:inherit}
+.howto .plus{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:#181b22;color:var(--ink);font-style:normal;font-weight:600;line-height:1;vertical-align:1px}
 input[type=text]{width:100%;min-height:42px;background:#161920;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:16px}
 #stage{margin:-6px 0 22px;display:grid;gap:10px}
 #stage[hidden]{display:none}
@@ -724,7 +730,12 @@ function renderPractice(){
  const chips=src==='prog'&&steps.length?`<div class="chips">${steps.map((s,i)=>`<span class="chip">${esc(s.lab||String(i+1))}<b>${esc(s.name)}</b></span>`).join('')}</div>`:'';
  const bad=R.bad&&R.bad.length?`<p class="warn">Couldn’t read: ${R.bad.map(esc).join(', ')}</p>`:'';
  const acts=`<div class="hact"><button type="button" class="b go" id="pgo" aria-pressed="${P.on}">${P.on?'Stop':'Start practice'}</button>${src==='prog'&&steps.length?`<button type="button" class="b" id="addAll">Add these to my list</button>`:''}${src==='list'&&CART.length?`<button type="button" class="b" id="lClr">Clear list</button>`:''}</div>`;
- $('#head').innerHTML=`<div><h1>${esc(title)}</h1><p>${esc(sub)}</p>${chips}${bad}</div>${acts}`;
+ const go=(v,t)=>`<button type="button" class="lk" data-go="${v}">${t}</button>`;
+ const how=P.on?'':`<div class="howto"><b>How to choose what to practice</b><ol>
+  <li><span>In the left panel, under <em>Practice from</em>, choose <em>A progression</em> to pick one from the library or type your own chords, or choose <em>My list</em> to practice diagrams you have collected.</span></li>
+  <li><span>To collect diagrams, open ${go('triads','Triads')}, ${go('chords','Chords')}, ${go('scales','Scales')}, ${go('arps','Arpeggios')} or ${go('neck','Neck map')} and press <i class="plus" aria-label="plus">+</i> in the corner of any diagram (hover to see it). <em>+ Add section</em> and <em>+ Add all</em> at the top of a page add many at once. They all land in My list.</span></li>
+  <li><span>Set the tempo and how many bars each diagram lasts, then press <em>Start practice</em>. The next diagram always appears on the right before you need it.</span></li></ol></div>`;
+ $('#head').innerHTML=`<div><h1>${esc(title)}</h1><p>${esc(sub)}</p>${how}${chips}${bad}</div>${acts}`;
  const g=$('#grid');g.style.setProperty('--cw',st.size+'px');
  let items;
  if(!steps.length)items=[`<div class="empty">${src==='prog'?'Pick a progression from the library, or type one in the sidebar.':'Your practice list is empty. Open Triads, Chords, Scales or Arpeggios and press + on any diagram, or “Add all” at the top of the page.'}</div>`];
@@ -864,6 +875,7 @@ $('#ctl').addEventListener('input',e=>{const t=e.target;if(t.type!=='range')retu
 $('#ctl').addEventListener('change',e=>{const t=e.target;if(t.dataset.pre){if(t.value){st.pq.text=t.value;P.cache.clear();P.last=-2;render()}return}if(t.tagName==='SELECT')apply(t.dataset.k,t.value)});
 let tdeb=0;$('#ctl').addEventListener('input',e=>{const t=e.target;if(t.id!=='pq-text')return;st.pq.text=t.value;P.cache.clear();P.last=-2;clearTimeout(tdeb);tdeb=setTimeout(()=>{renderMain();const ps=$('#s-pq-preset');if(ps)ps.value=[...ps.options].some(o=>o.value===t.value)?t.value:''},250)});
 $('#head').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go)return apply('view',b.dataset.go);
  if(b.id==='pgo')return P.on?stopPrac():startPrac();
  if(b.id==='addAll')return addItems([...SV.values()]);
  if(b.id==='pracPage'){TEMP=[...SV.values()];stopIfOn();st.pq.src='page';apply('view','practice');return startPrac()}
